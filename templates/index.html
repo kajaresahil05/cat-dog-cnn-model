@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="AI-powered Cat and Dog image classifier using CNN">
+
+    <title>CatDog AI | CNN Classifier</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        <span class="logo-icon">🐱</span>
+        <span>CatDog<span class="logo-ai"> AI</span></span>
+    </div>
+
+    <div class="nav-right">
+
+        <span class="nav-text">
+            CNN Image Classifier
+        </span>
+
+        <button
+            id="themeToggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Toggle dark mode">
+
+            🌙
+
+        </button>
+
+    </div>
+
+</nav>
+
+
+<!-- =========================================================
+     MAIN
+========================================================= -->
+
+<main class="container">
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="hero-badge">
+            ✨ Powered by Convolutional Neural Network
+        </div>
+
+        <h1>
+            Is it a
+            <span class="cat-text">Cat</span>
+            or a
+            <span class="dog-text">Dog</span>?
+        </h1>
+
+        <p>
+            Upload an image and let our trained CNN model
+            identify whether it is a cat or a dog.
+        </p>
+
+    </section>
+
+
+    <!-- =====================================================
+         CLASSIFIER CARD
+    ====================================================== -->
+
+    <section class="classifier-card">
+
+        <!-- UPLOAD AREA -->
+
+        <div
+            class="upload-area"
+            id="uploadArea"
+        >
+
+            <div
+                class="upload-content"
+                id="uploadContent"
+            >
+
+                <div class="upload-icon">
+                    📷
+                </div>
+
+                <h2>
+                    Upload an Image
+                </h2>
+
+                <p>
+                    Drag & drop your image here
+                </p>
+
+                <span class="or">
+                    or
+                </span>
+
+                <label
+                    for="imageInput"
+                    class="choose-btn"
+                >
+                    Choose Image
+                </label>
+
+                <input
+                    type="file"
+                    id="imageInput"
+                    accept="image/jpeg,image/png,image/webp,image/jpg"
+                    hidden
+                >
+
+                <small>
+                    JPG, JPEG, PNG or WEBP
+                    <br>
+                    Maximum size: 10 MB
+                </small>
+
+            </div>
+
+
+            <!-- IMAGE PREVIEW -->
+
+            <div
+                class="preview-container"
+                id="previewContainer"
+            >
+
+                <div class="preview-image-wrapper">
+
+                    <img
+                        id="previewImage"
+                        src=""
+                        alt="Selected image preview"
+                    >
+
+                </div>
+
+                <div class="image-info">
+
+                    <span id="imageName">
+                        Image
+                    </span>
+
+                    <span id="imageSize">
+                        --
+                    </span>
+
+                </div>
+
+                <button
+                    class="remove-btn"
+                    id="removeBtn"
+                    type="button"
+                    aria-label="Remove image"
+                >
+                    ×
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ERROR MESSAGE -->
+
+        <div
+            class="error-box"
+            id="errorBox"
+        >
+
+            <span class="error-icon">
+                ⚠️
+            </span>
+
+            <span id="errorMessage">
+                Something went wrong.
+            </span>
+
+            <button
+                id="closeError"
+                type="button"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <!-- PREDICT BUTTON -->
+
+        <button
+            class="predict-btn"
+            id="predictBtn"
+            disabled
+            type="button"
+        >
+
+            <span id="predictText">
+                🔍 Analyze Image
+            </span>
+
+            <span
+                class="loader"
+                id="loader"
+            ></span>
+
+        </button>
+
+
+        <!-- =================================================
+             RESULT
+        ================================================== -->
+
+        <div
+            class="result"
+            id="result"
+        >
+
+            <div
+                class="result-icon"
+                id="resultIcon"
+            >
+                🐾
+            </div>
+
+            <div class="result-title">
+                CNN Prediction
+            </div>
+
+            <div
+                class="prediction"
+                id="prediction"
+            >
+                --
+            </div>
+
+
+            <!-- CONFIDENCE -->
+
+            <div class="confidence-section">
+
+                <div class="confidence-header">
+
+                    <span>
+                        Confidence
+                    </span>
+
+                    <strong id="confidenceValue">
+                        0%
+                    </strong>
+
+                </div>
+
+                <div class="confidence-bar">
+
+                    <div
+                        class="confidence-fill"
+                        id="confidenceFill"
+                    ></div>
+
+                </div>
+
+                <div class="confidence-scale">
+
+                    <span>0%</span>
+
+                    <span>50%</span>
+
+                    <span>100%</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- RESULT MESSAGE -->
+
+            <div
+                class="result-message"
+                id="resultMessage"
+            >
+                --
+
+            </div>
+
+
+            <!-- ANALYZE AGAIN -->
+
+            <button
+                class="reset-btn"
+                id="resetBtn"
+                type="button"
+            >
+
+                🔄 Analyze Another Image
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         FEATURES
+    ====================================================== -->
+
+    <section class="features">
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                🧠
+            </div>
+
+            <h3>
+                CNN Powered
+            </h3>
+
+            <p>
+                Deep learning model trained to
+                distinguish between cats and dogs.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                ⚡
+            </div>
+
+            <h3>
+                Fast Prediction
+            </h3>
+
+            <p>
+                Upload an image and receive the
+                prediction within seconds.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                📊
+            </div>
+
+            <h3>
+                Confidence Score
+            </h3>
+
+            <p>
+                See how confident the CNN model
+                is about its prediction.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+
+<footer>
+
+    <p>
+        🐱🐶 <strong>CatDog AI</strong>
+        <span>•</span>
+        CNN Image Classification
+    </p>
+
+    <p class="footer-small">
+        Built with Python • TensorFlow • Flask
+    </p>
+
+</footer>
+
+
+<script
+    src="{{ url_for('static', filename='script.js') }}">
+</script>
+
+</body>
+
+</html>
