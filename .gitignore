@@ -1,10 +1,23 @@
-.venv/
-tfjs_env/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+tfjs_convert/
+tfjs_linux/
+
+# Training datasets
+Cat/
+Dog/
+cleaned_dataset/
+
+# IDE
 .idea/
 .vscode/
 
-Cat/
-Dog/
-uploads/
+# TensorFlow / temporary files
+*.pyc

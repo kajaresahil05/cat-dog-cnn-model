@@ -433,9 +433,28 @@ predictBtn.addEventListener(
 
         try {
 
+            /*
+             * =================================================
+             * BACKEND API
+             * =================================================
+             *
+             * Local backend:
+             * http://127.0.0.1:5000
+             *
+             * Later, after deploying to Render, we will change
+             * this to your Render backend URL.
+             *
+             * Example:
+             * https://cat-dog-cnn-backend.onrender.com
+             */
+
+            const API_URL =
+                "http://127.0.0.1:5000";
+
+
             const response =
                 await fetch(
-                    "/predict",
+                    `${API_URL}/predict`,
                     {
                         method: "POST",
                         body: formData
@@ -475,6 +494,8 @@ predictBtn.addEventListener(
             }
 
 
+            /* Backend returned an error */
+
             if (!data.success) {
 
                 throw new Error(
@@ -499,6 +520,8 @@ predictBtn.addEventListener(
 
             }
 
+
+            /* Display prediction */
 
             showResult(
                 data.prediction,
@@ -539,7 +562,6 @@ predictBtn.addEventListener(
 
     }
 );
-
 
 /* =========================================================
    SHOW RESULT

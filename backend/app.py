@@ -4,7 +4,10 @@ import cv2
 import numpy as np
 import tensorflow as tf
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+
+from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
 
 # ============================================================
@@ -13,17 +16,25 @@ from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
 
+# Allow frontend requests from Vercel
+CORS(app)
+
 
 # ============================================================
 # MODEL SETTINGS
 # ============================================================
 
-MODEL_PATH = os.path.join(
-    "model",
-    "cat_dog_cnn.keras"
+BASE_DIR = os.path.dirname(
+    os.path.abspath(__file__)
 )
 
-IMAGE_SIZE = 100
+MODEL_PATH = os.path.join(
+    BASE_DIR,
+    "model",
+    "cat_dog_mobilenet.keras"
+)
+
+IMAGE_SIZE = 224
 
 
 # ============================================================
@@ -31,31 +42,32 @@ IMAGE_SIZE = 100
 # ============================================================
 
 print("=" * 60)
-print("Loading Cat-Dog CNN model...")
+print("Loading Cat-Dog MobileNetV2 model...")
 print("=" * 60)
 
 model = tf.keras.models.load_model(
     MODEL_PATH
 )
 
-print("Model loaded successfully!")
+print("MobileNetV2 model loaded successfully!")
 print("=" * 60)
 
 
 # ============================================================
-# HOME PAGE
+# HOME / HEALTH CHECK
 # ============================================================
 
 @app.route("/")
 def home():
 
-    return render_template(
-        "index.html"
-    )
+    return jsonify({
+        "status": "online",
+        "message": "Cat-Dog MobileNetV2 API is running"
+    })
 
 
 # ============================================================
-# PREDICTION
+# PREDICTION API
 # ============================================================
 
 @app.route(
@@ -65,7 +77,7 @@ def home():
 def predict():
 
     # --------------------------------------------------------
-    # Check if image was uploaded
+    # Check uploaded image
     # --------------------------------------------------------
 
     if "image" not in request.files:
@@ -73,7 +85,7 @@ def predict():
         return jsonify({
             "success": False,
             "error": "No image was uploaded."
-        })
+        }), 400
 
 
     file = request.files["image"]
@@ -84,22 +96,35 @@ def predict():
         return jsonify({
             "success": False,
             "error": "Please select an image."
-        })
+        }), 400
 
 
     try:
 
         # ----------------------------------------------------
-        # Read image directly from memory
+        # Read image
         # ----------------------------------------------------
 
         image_bytes = file.read()
+
+
+        if not image_bytes:
+
+            return jsonify({
+                "success": False,
+                "error": "The uploaded image is empty."
+            }), 400
+
 
         image_array = np.frombuffer(
             image_bytes,
             np.uint8
         )
 
+
+        # ----------------------------------------------------
+        # Decode image
+        # ----------------------------------------------------
 
         img = cv2.imdecode(
             image_array,
@@ -112,7 +137,7 @@ def predict():
             return jsonify({
                 "success": False,
                 "error": "Invalid or corrupted image."
-            })
+            }), 400
 
 
         # ----------------------------------------------------
@@ -126,7 +151,7 @@ def predict():
 
 
         # ----------------------------------------------------
-        # Resize
+        # Resize to MobileNetV2 input size
         # ----------------------------------------------------
 
         img = cv2.resize(
@@ -134,17 +159,29 @@ def predict():
             (
                 IMAGE_SIZE,
                 IMAGE_SIZE
-            )
+            ),
+            interpolation=cv2.INTER_AREA
         )
 
 
         # ----------------------------------------------------
-        # Normalize
+        # Convert to float32
         # ----------------------------------------------------
 
         img = img.astype(
             np.float32
-        ) / 255.0
+        )
+
+
+        # ----------------------------------------------------
+        # MobileNetV2 preprocessing
+        #
+        # Converts pixel values to approximately [-1, 1]
+        # ----------------------------------------------------
+
+        img = preprocess_input(
+            img
+        )
 
 
         # ----------------------------------------------------
@@ -158,7 +195,7 @@ def predict():
 
 
         # ----------------------------------------------------
-        # CNN prediction
+        # MODEL PREDICTION
         # ----------------------------------------------------
 
         prediction = model.predict(
@@ -197,7 +234,7 @@ def predict():
 
 
         # ----------------------------------------------------
-        # RESPONSE
+        # RETURN JSON
         # ----------------------------------------------------
 
         return jsonify({
@@ -220,7 +257,7 @@ def predict():
 
         print(
             "Prediction error:",
-            e
+            str(e)
         )
 
 
@@ -231,14 +268,15 @@ def predict():
             "error":
                 "Prediction failed. Please try another image."
 
-        })
+        }), 500
 
 
 # ============================================================
-# RUN SERVER
+# LOCAL SERVER
 # ============================================================
 
 if __name__ == "__main__":
+
     app.run(
         host="0.0.0.0",
         port=5000,
